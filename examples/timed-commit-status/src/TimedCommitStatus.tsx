@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { formatDuration, parseGoDuration } from './util';
 import type {
   CommitStatusContext,
-  RowPlugin,
+  CommitStatusPlugin,
   TimedCommitStatusEnvironmentStatus,
 } from './types';
 
@@ -32,6 +32,25 @@ function injectStyles(): void {
 }
 .gppe-label {
   font-size: 0.85em;
+}
+.gppe-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.gppe-cell .gppe-ring-wrap {
+  width: 14px;
+  height: 14px;
+}
+.gppe-cell .gppe-ring-wrap svg {
+  width: 14px;
+  height: 14px;
+}
+.gppe-cell-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .gppe-pill {
   display: inline-block;
@@ -205,6 +224,24 @@ const TimedCommitStatusHeader: React.FC<CommitStatusContext> = ({ check, manager
   );
 };
 
+const TimedCommitStatusCellHeader: React.FC<CommitStatusContext> = ({ check, manager }) => {
+  useEffect(injectStyles, []);
+  const environment = findEnvironment(check, manager);
+  const { clampedRemaining, ratio, durationParsed } = useCountdown(check, environment);
+
+  if (!environment || !durationParsed || check.status !== 'pending') {
+    return <span className="gppe-cell-name">{check.name}</span>;
+  }
+
+  return (
+    <span className="gppe-cell">
+      <CountdownRing ratio={ratio} />
+      <span className="gppe-cell-name">{check.name}</span>
+      <span className="gppe-pill">{formatDuration(clampedRemaining)}</span>
+    </span>
+  );
+};
+
 const TimedCommitStatusContent: React.FC<CommitStatusContext> = ({ check, manager }) => {
   const environments = manager.status?.environments ?? [];
 
@@ -245,9 +282,15 @@ const TimedCommitStatusContent: React.FC<CommitStatusContext> = ({ check, manage
   );
 };
 
-const TimedCommitStatus: RowPlugin = {
-  rowHeader: TimedCommitStatusHeader,
-  rowContent: TimedCommitStatusContent,
+const TimedCommitStatus: CommitStatusPlugin = {
+  cell: {
+    header: TimedCommitStatusCellHeader,
+    content: TimedCommitStatusContent,
+  },
+  drawer: {
+    header: TimedCommitStatusHeader,
+    content: TimedCommitStatusContent,
+  },
 };
 
 export default TimedCommitStatus;

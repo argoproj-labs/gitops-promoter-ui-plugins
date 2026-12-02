@@ -26,7 +26,12 @@ export interface CommitStatusContext {
   manager: TimedCommitStatusManager;
 }
 
-export interface RowPlugin {
-  rowHeader: React.FC<CommitStatusContext>;
-  rowContent?: React.FC<CommitStatusContext>;
+export interface PluginSurface {
+  header: React.FC<CommitStatusContext>;
+  content?: React.FC<CommitStatusContext>;
+}
+
+export interface CommitStatusPlugin {
+  cell?: PluginSurface;
+  drawer?: PluginSurface;
 }
