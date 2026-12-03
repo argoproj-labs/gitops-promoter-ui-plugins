@@ -35,3 +35,10 @@ export interface CommitStatusPlugin {
   cell?: PluginSurface;
   drawer?: PluginSurface;
 }
+
+export interface PluginTarget {
+  group: string;
+  version: string;
+  kind: string;
+  annotation?: string;
+}
