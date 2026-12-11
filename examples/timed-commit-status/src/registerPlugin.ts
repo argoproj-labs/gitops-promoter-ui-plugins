@@ -1,14 +1,9 @@
-import type { RowPlugin } from './types';
+import type { CommitStatusPlugin, PluginTarget } from './types';
 
 declare global {
   interface Window {
     promoterPluginsAPI?: {
-      registerCommitStatusRowPlugin: (
-        plugin: RowPlugin,
-        kind: string,
-        group?: string,
-        version?: string,
-      ) => void;
+      registerCommitStatusPlugin: (plugin: CommitStatusPlugin, target: PluginTarget) => () => void;
     };
   }
 }
@@ -20,14 +15,18 @@ const RETRY_INTERVAL_MS = 100;
 // promoterPluginsAPI) are separate files that ArgoCD's server concatenates live, per request,
 // in a lexical directory-walk order that isn't guaranteed to put extension-promoter.js first.
 // Poll instead of assuming the API already exists.
-export function registerWhenReady(plugin: RowPlugin, kind: string, attempts = 0): void {
+export function registerWhenReady(
+  plugin: CommitStatusPlugin,
+  target: PluginTarget,
+  attempts = 0,
+): void {
   if (window.promoterPluginsAPI) {
-    window.promoterPluginsAPI.registerCommitStatusRowPlugin(plugin, kind);
+    window.promoterPluginsAPI.registerCommitStatusPlugin(plugin, target);
     return;
   }
   if (attempts >= MAX_ATTEMPTS) {
     console.error(`promoterPluginsAPI not available after ${attempts} attempts; giving up`);
     return;
   }
-  setTimeout(() => registerWhenReady(plugin, kind, attempts + 1), RETRY_INTERVAL_MS);
+  setTimeout(() => registerWhenReady(plugin, target, attempts + 1), RETRY_INTERVAL_MS);
 }
